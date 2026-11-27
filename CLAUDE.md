@@ -1,0 +1,73 @@
+# CLAUDE.md
+
+Platform-wide rules for AI agents working on `gtfs-platform`: public transit timetables built on GTFS (static schedules) and GTFS-RT (realtime updates). The platform is city-agnostic and starts with Łódź.
+
+These rules apply in every repository of the group. A repository's own `CLAUDE.md` says how that repository is built, tested and structured; where the two disagree about something that concerns that repository only, its own file wins.
+
+---
+
+## Repositories
+
+Locally the group is a plain directory with every repository cloned side by side.
+
+- `docs/` — the domain and the product: what is built and why.
+- `mpk-lodz-api/` — the backend: a Java and Spring Boot API serving stops, routes and departures from GTFS and GTFS-RT.
+- `mobile/` — the Android app in Kotlin, consuming the backend API.
+- `infra/` — VPS setup and deployment.
+- `gitlab-profile/` — the group's public README on GitLab.
+- `ai-workspace/` — this repository: the platform-wide agent rules and Claude Code config.
+
+---
+
+## What Belongs Where
+
+- What is built and why (product, feature specs, product decisions) belongs in `docs`.
+- How it is done (code, technical docs, build and test conventions) belongs in the code repository, together with its own `CLAUDE.md`.
+- How agents work across the platform belongs here. A rule that concerns one repository only does not.
+- Decisions that span repositories are recorded in `docs/decisions/`, one file each.
+
+---
+
+## Language
+
+Everything written into a repository is in English: code, docs, file names, commit messages, merge requests. The user may write in Polish; what goes into a repository stays in English.
+
+---
+
+## Agent Constraints
+
+- Read and search every repository freely; run builds, tests and other CLI commands to verify work.
+- Read-only git commands (`status`, `diff`, `log`) are fine. Create branches, commit, push and open merge requests only when the user asks.
+- Never merge a merge request and never push to `develop` or `main`: they change only when the user merges.
+- History is rewritten only on your own task branch: rebasing it and pushing with `--force-with-lease` is fine.
+- Never skip git hooks or commit signing (`--no-verify`, `--no-gpg-sign`), and never add AI attribution to commits or merge requests.
+- Commit messages follow `<branch> | <scope>: <summary>` (`departures | app: add endpoint for departures per stop`); the scope names the part touched (`app`, `build`, `test`, `ci`, `docs`, `claude`).
+
+---
+
+## Branches and Worktrees
+
+- One task is one branch, named after the task in kebab-case (`real-time-parser`, `departures`) — never after a worktree, a session or a generated name.
+- The default is a single session in a repository's main checkout. Tasks worked on in parallel in the same repository each get their own git worktree under that repository's `.claude/worktrees/` (git-ignored), named after the task.
+- Create the worktree with git, so the branch carries the task name: `git worktree add .claude/worktrees/<task> -b <task> origin/develop` (the base is the branch merge requests go into). A session started with `claude --worktree <name>` gets a branch called `worktree-<name>`: rename it to the task name before the first push.
+- When the task's merge request is merged, remove the worktree and the local branch (`git worktree remove`, `git branch -d`) and prune remote-tracking branches (`git fetch --prune`).
+- Before starting a task, run `git worktree list` in the repository and remove the worktrees whose branch is already merged. A worktree with uncommitted or unpushed work is never removed: report it to the user.
+
+---
+
+## Working Across Repositories
+
+- Read a repository's `CLAUDE.md` and `README.md` before changing anything in it, and match the style of what is already there.
+- A task that touches several repositories is delivered as one merge request per repository, on branches of the same name; each description links the others.
+- A change to a contract between repositories (the backend API consumed by `mobile`, what `infra` deploys) is the user's decision: ask before implementing it.
+
+---
+
+## Claude Code Config
+
+- `.claude/` in this repository holds config shared by the whole platform: `skills/`, `agents/`, `commands/`, `hooks/` and `settings.json`.
+- Create a skill on your own, without asking, when the same multi-step procedure comes up a second time or a missing tool keeps costing time.
+- Decide where a skill lives by who uses it: one repository only — that repository's `.claude/`; several repositories, or the way of working itself — here.
+- Write skills for this platform: concrete, not generic.
+- A new skill reaches git like any other change: on a task branch, named in the merge request description.
+- Never commit what is local to one machine: `.claude/worktrees/` and `.claude/settings.local.json`.
