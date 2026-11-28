@@ -1,6 +1,6 @@
 # ai-workspace
 
-The agent workspace of [gtfs-platform](https://gitlab.com/groups/m4teusz-korzeniowski/gtfs-platform): the rules and tools AI agents share across all repositories.
+The agent workspace of [gtfs-platform](https://github.com/gtfs-platform): the rules and tools AI agents share across all repositories.
 How a single repository is built and tested lives in that repository's own `CLAUDE.md`.
 
 It holds:
@@ -12,7 +12,7 @@ Status: first draft of the rules. Skills, commands and hooks are added when the 
 
 ## Local Layout
 
-The GitLab group is not a repository, so locally it is a plain directory with every repository cloned side by side.
+The GitHub organization is not a repository, so locally it is a plain directory with every repository cloned side by side.
 Two pointers in that directory, neither tracked by git, make this repository apply to the whole platform:
 
 ```
