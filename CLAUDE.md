@@ -38,7 +38,9 @@ Everything written into a repository is in English: code, docs, file names, comm
 
 - Read and search every repository freely; run builds, tests and other CLI commands to verify work.
 - Read-only git commands (`status`, `diff`, `log`) are fine. Create branches, commit, push and open merge requests only when the user asks.
-- Never merge a merge request and never push to `develop` or `main`: they change only when the user merges.
+- A merge request goes into `develop` where the repository has one, otherwise into `main` (`docs`, `gitlab-profile` and `ai-workspace` have only `main`).
+- Merge your own merge request yourself once its pipeline is green; in a repository without a pipeline, once the change is verified locally (build, tests, or a read-through of what changed).
+- Never push to `develop` or `main` directly: they change only through merged merge requests.
 - History is rewritten only on your own task branch: rebasing it and pushing with `--force-with-lease` is fine.
 - Never skip git hooks or commit signing (`--no-verify`, `--no-gpg-sign`), and never add AI attribution to commits or merge requests.
 - Commit messages follow `<branch> | <scope>: <summary>` (`departures | app: add endpoint for departures per stop`); the scope names the part touched (`app`, `build`, `test`, `ci`, `docs`, `claude`).
@@ -49,7 +51,7 @@ Everything written into a repository is in English: code, docs, file names, comm
 
 - One task is one branch, named after the task in kebab-case (`real-time-parser`, `departures`) — never after a worktree, a session or a generated name.
 - The default is a single session in a repository's main checkout. Tasks worked on in parallel in the same repository each get their own git worktree under that repository's `.claude/worktrees/` (git-ignored), named after the task.
-- Create the worktree with git, so the branch carries the task name: `git worktree add .claude/worktrees/<task> -b <task> origin/develop` (the base is the branch merge requests go into). A session started with `claude --worktree <name>` gets a branch called `worktree-<name>`: rename it to the task name before the first push.
+- Create the worktree with git, so the branch carries the task name: `git worktree add .claude/worktrees/<task> -b <task> origin/develop` (the base is the branch merge requests go into: `origin/main` where there is no `develop`). A session started with `claude --worktree <name>` gets a branch called `worktree-<name>`: rename it to the task name before the first push.
 - When the task's merge request is merged, remove the worktree and the local branch (`git worktree remove`, `git branch -d`) and prune remote-tracking branches (`git fetch --prune`).
 - Before starting a task, run `git worktree list` in the repository and remove the worktrees whose branch is already merged. A worktree with uncommitted or unpushed work is never removed: report it to the user.
 
