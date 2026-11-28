@@ -11,7 +11,7 @@ These rules apply in every repository of the group. A repository's own `CLAUDE.m
 Locally the group is a plain directory with every repository cloned side by side.
 
 - `docs/` — the domain and the product: what is built and why.
-- `mpk-lodz-api/` — the backend: a Java and Spring Boot API serving stops, routes and departures from GTFS and GTFS-RT.
+- `backend/` — the backend: the `gtfs-api` application, a Java and Spring Boot API serving stops, routes and departures from GTFS and GTFS-RT.
 - `mobile/` — the Android app in Kotlin, consuming the backend API.
 - `infra/` — VPS setup and deployment.
 - `gitlab-profile/` — the group's public README on GitLab.
