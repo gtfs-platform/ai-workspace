@@ -20,11 +20,11 @@ gtfs-platform/        # plain directory, not a repository
 ├── CLAUDE.md         # one line: @ai-workspace/CLAUDE.md
 ├── .claude           # symlink to ai-workspace/.claude
 ├── ai-workspace/
+├── backend/
 ├── docs/
 ├── gitlab-profile/
 ├── infra/
-├── mobile/
-└── mpk-lodz-api/
+└── mobile/
 ```
 
 Start the agent in `gtfs-platform/`. It loads the platform rules through the pointer and picks up a repository's own `CLAUDE.md` when it starts working in that repository.
