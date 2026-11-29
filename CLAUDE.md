@@ -21,7 +21,7 @@ Locally the organization is a plain directory with every repository cloned side 
 
 ## What Belongs Where
 
-- What is built and why (product, feature specs, product decisions) belongs in `docs`.
+- What is built and why belongs in `docs`: the product in `product.md`, each feature as a Feature issue (see Issues).
 - How it is done (code, technical docs, build and test conventions) belongs in the code repository, together with its own `CLAUDE.md`.
 - How agents work across the platform belongs here. A rule that concerns one repository only does not.
 - Decisions that span repositories are recorded in `docs/decisions/`, one file each.
@@ -30,7 +30,19 @@ Locally the organization is a plain directory with every repository cloned side 
 
 ## Language
 
-Everything written into a repository is in English: code, docs, file names, commit messages, pull requests. The user may write in Polish; what goes into a repository stays in English.
+Everything written into a repository is in English: code, docs, file names, commit messages, issues, pull requests. The user may write in Polish; what goes into a repository stays in English.
+
+---
+
+## Issues
+
+Work is tracked in GitHub issues of the organization's three issue types, all on one organization project, [`gtfs-platform`](https://github.com/orgs/gtfs-platform/projects/1).
+
+- **Feature** — an issue in `docs`: what the user can do and why, and the "done when" criteria the user can observe. Never how it is built.
+- **Task** — an issue in a code repository: how one piece of work is done there. A sub-issue of the Feature it delivers, or standalone for technical work no user sees. One Task is one branch and one pull request, which closes it (`Closes #<n>`).
+- **Bug** — an issue in the repository where the bug is: what happens and what should happen instead.
+- Every issue is on the project, with one status: Backlog (needs a decision or a breakdown), Ready, In progress, In review, Done.
+- The agent drafts the issues; the user approves each draft before it is created. A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
 
 ---
 
