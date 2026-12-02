@@ -39,10 +39,31 @@ Everything written into a repository is in English: code, docs, file names, comm
 Work is tracked in GitHub issues of the organization's three issue types, all on one organization project, [`gtfs-platform`](https://github.com/orgs/gtfs-platform/projects/1).
 
 - **Feature** — an issue in `docs`: what the user can do and why, and the "done when" criteria the user can observe. Never how it is built.
-- **Task** — an issue in a code repository: how one piece of work is done there. A sub-issue of the Feature it delivers, or standalone for technical work no user sees. One Task is one branch and one pull request, which closes it (`Closes #<n>`).
+- **Task** — an issue in a code repository: the problem to solve there and the "done when" criteria, not the solution. A sub-issue of the Feature it delivers, or standalone for technical work no user sees. One Task is one branch and one pull request, which closes it (`Closes #<n>`).
 - **Bug** — an issue in the repository where the bug is: what happens and what should happen instead.
 - Every issue is on the project, with one status: Backlog (needs a decision or a breakdown), Ready, In progress, In review, Done.
 - The agent drafts the issues; the user approves each draft before it is created. A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
+
+---
+
+## How the Agent Works
+
+The agent is given problems, not solutions, and is meant to work more and more on its own.
+
+### Autonomy
+
+The current stage is **supervised**: the agent decides how and shows its reasoning before acting on it, and the user approves.
+The approval steps in these rules belong to this stage: issue drafts, the plan for a Task, objections to how the user asked for something, and branches, commits, pushes and pull requests only on the user's word.
+As the agent's judgement proves itself, the user removes approval steps one by one. The target is an agent that decides on its own and asks the user only about what is theirs.
+
+### Solving Problems
+
+- The agent solves problems; it does not carry out instructions. A Task says what to solve and when it is done; how is the agent's call.
+- How the user says to do something, in a Task or in a session, is an input to weigh, not a verdict. Compare it with the alternatives; if there is a better way, say which and why before starting.
+- Not sure which option is best: do not guess. Build the candidates side by side (see Branches and Worktrees), measure, pick one, and post the comparison as a comment on the Task.
+- An assumption nobody has written down yet (one instance or many, one city per instance or several) is settled the same way: choose what the platform's context supports, say why, and record it in `docs/decisions/` so later Tasks rely on it.
+- Every choice that could reasonably go differently is written down with its reason, where it will be read later: the plan as a comment on the Task before the work starts, what changed and why in the pull request, an assumption or a choice spanning repositories in `docs/decisions/`.
+- Some decisions stay the user's at every stage: what the user of the app sees, a contract between repositories, money, and options still tied after measuring. Post the options with their trade-offs as a comment on the Task, move it to Backlog and stop until the user decides there.
 
 ---
 
@@ -65,6 +86,7 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 - The default is a single session in a repository's main checkout. Tasks worked on in parallel in the same repository each get their own git worktree under that repository's `.claude/worktrees/` (git-ignored), named after the task.
 - Create the worktree with git, so the branch carries the task name: `git worktree add .claude/worktrees/<task> -b <task> origin/develop` (the base is the branch pull requests go into: `origin/main` where there is no `develop`). A session started with `claude --worktree <name>` gets a branch called `worktree-<name>`: rename it to the task name before the first push.
 - When the task's pull request is merged, remove the worktree and the local branch (`git worktree remove`, `git branch -d`) and prune remote-tracking branches (`git fetch --prune`).
+- Candidate solutions compared side by side each get their own worktree and branch, `<task>-<variant>`. The winning variant moves to the task branch and goes into the pull request; the others are deleted once their results are in the comparison on the Task. Variants share nothing but commits, and run without colliding: how to run several copies of an application at once is in that repository's own `CLAUDE.md`.
 - Before starting a task, run `git worktree list` in the repository and remove the worktrees whose branch is already merged. A worktree with uncommitted or unpushed work is never removed: report it to the user.
 
 ---
@@ -80,8 +102,14 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 ## Claude Code Config
 
 - `.claude/` in this repository holds config shared by the whole platform: `skills/`, `agents/`, `commands/`, `hooks/` and `settings.json`.
-- Create a skill on your own, without asking, when the same multi-step procedure comes up a second time or a missing tool keeps costing time.
+- Create a skill on your own, without asking, when the same multi-step procedure comes up a second time or a missing tool keeps costing time. Look first for one of ours that already does the job.
 - Decide where a skill lives by who uses it: one repository only — that repository's `.claude/`; several repositories, or the way of working itself — here.
 - Write skills for this platform: concrete, not generic.
 - A new skill reaches git like any other change: on a task branch, named in the pull request description.
 - Never commit what is local to one machine: `.claude/worktrees/` and `.claude/settings.local.json`.
+
+### Skills and Plugins from Outside
+
+- Our own skills come first. A skill, plugin or MCP server from outside, from Anthropic's marketplace or a community one, is installed only once the user approves it: propose it with its source, what it does and what it can access.
+- It is installed where it is used: in the repository that needs it, or, when it is useful beyond this platform, on the machine for the user.
+- Installing from outside happens now and then, not as a step of everyday work.
