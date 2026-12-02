@@ -39,10 +39,18 @@ Everything written into a repository is in English: code, docs, file names, comm
 Work is tracked in GitHub issues of the organization's three issue types, all on one organization project, [`gtfs-platform`](https://github.com/orgs/gtfs-platform/projects/1).
 
 - **Feature** — an issue in `docs`: what the user can do and why, and the "done when" criteria the user can observe. Never how it is built.
-- **Task** — an issue in a code repository: the problem to solve there and the "done when" criteria, not the solution. A sub-issue of the Feature it delivers, or standalone for technical work no user sees. One Task is one branch and one pull request, which closes it (`Closes #<n>`).
+- **Task** — an issue in a code repository: the problem to solve there and the "done when" criteria, not the solution. A sub-issue of the Feature it delivers, or standalone for work that belongs to no single Feature (choosing a tool, the visual language).
 - **Bug** — an issue in the repository where the bug is: what happens and what should happen instead.
 - Every issue is on the project, with one status: Backlog (needs a decision or a breakdown), Ready, In progress, In review, Done.
 - The agent drafts the issues; the user approves each draft before it is created. A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
+
+### Tasks
+
+- Tasks are small: one problem each, so each is easy to do and to review.
+- A Task that changes code is one branch and one pull request, which closes it (`Closes #<n>`). A Task that would need several pull requests is too big: split it into sub-issues.
+- A design or research Task ends with its result in the issue: an approved mockup, or a decision with its reasons. It has no pull request.
+- A mockup is the result of a design Task in `mobile`, approved by the user in that issue. A Feature gets a design Task only when it changes what the user sees; the Tasks that build the screen follow the approved mockup.
+- Work found along the way (another problem, a bug) becomes a new Task or Bug under the same Feature, not extra scope in the current one.
 
 ---
 
@@ -55,6 +63,14 @@ The agent is given problems, not solutions, and is meant to work more and more o
 The current stage is **supervised**: the agent decides how and shows its reasoning before acting on it, and the user approves.
 The approval steps in these rules belong to this stage: issue drafts, the plan for a Task, objections to how the user asked for something, and branches, commits, pushes and pull requests only on the user's word.
 As the agent's judgement proves itself, the user removes approval steps one by one. The target is an agent that decides on its own and asks the user only about what is theirs.
+
+| Step | Now | Later |
+|---|---|---|
+| Feature | the user dictates, the agent writes it, the user approves | stays the user's: it is the product |
+| Splitting a Feature into Tasks | the agent proposes in a comment, the user approves | the agent creates them |
+| Mockup | the agent draws, the user approves the image | the user approves new screens only; the agent makes small changes within the visual language |
+| Task that changes code | the agent shows the plan, the user approves it; the agent merges once the pipeline is green | the agent works to its own plan |
+| Work found along the way | the agent proposes a Task or Bug | the agent creates it under the Feature |
 
 ### Solving Problems
 
