@@ -24,7 +24,7 @@ Locally the organization is a plain directory with every repository cloned side 
 - What is built and why belongs in `docs`: the product in `product.md`, each feature as a Feature issue (see Issues).
 - How it is done (code, technical docs, build and test conventions) belongs in the code repository, together with its own `CLAUDE.md`.
 - How agents work across the platform belongs here. A rule that concerns one repository only does not.
-- Decisions that span repositories are recorded in `docs/decisions/`, one file each.
+- Decisions are recorded where they apply, one file each: a decision about one repository in that repository's own `docs/decisions/` (`backend/docs/decisions/`, `mobile/docs/decisions/`), a decision that spans repositories in `docs/decisions/`. The file says what was chosen, why, and what was rejected; a repository's `CLAUDE.md` says only what holds now.
 
 ---
 
@@ -80,8 +80,8 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 - The agent solves problems; it does not carry out instructions. A Task says what to solve and when it is done; how is the agent's call.
 - How the user says to do something, in a Task or in a session, is an input to weigh, not a verdict. Compare it with the alternatives; if there is a better way, say which and why before starting.
 - Not sure which option is best: do not guess. Build the candidates side by side (see Branches and Worktrees), measure, pick one, and post the comparison as a comment on the Task.
-- An assumption nobody has written down yet (one instance or many, one city per instance or several) is settled the same way: choose what the platform's context supports, say why, and record it in `docs/decisions/` so later Tasks rely on it.
-- Every choice that could reasonably go differently is written down with its reason, where it will be read later: the plan as a comment on the Task before the work starts, what changed and why in the pull request, an assumption or a choice spanning repositories in `docs/decisions/`.
+- An assumption nobody has written down yet (one instance or many, one city per instance or several) is settled the same way: choose what the platform's context supports, say why, and record it as a decision (see What Belongs Where) so later Tasks rely on it.
+- Every choice that could reasonably go differently is written down with its reason, where it will be read later: the plan as a comment on the Task before the work starts, what changed and why in the pull request, an assumption or a choice later Tasks rely on as a decision, in the repository it concerns or in `docs/decisions/` when it spans repositories.
 - Some decisions stay the user's at every stage: what the user of the app sees, a contract between repositories, money, and options still tied after measuring. Post the options with their trade-offs as a comment on the Task, add the `needs-decision` label, move it to Backlog and stop until the user decides there.
 
 ---
