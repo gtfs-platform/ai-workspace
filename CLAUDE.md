@@ -42,7 +42,9 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 - **Task** — an issue in a code repository: the problem to solve there and the "done when" criteria, not the solution. A sub-issue of the Feature it delivers, or standalone for work that belongs to no single Feature (choosing a tool, the visual language).
 - **Bug** — an issue in the repository where the bug is: what happens and what should happen instead.
 - Every issue is on the project, with one status: Backlog (needs a decision or a breakdown), Ready, In progress, In review, Done.
-- The agent drafts the issues; the user approves each draft before it is created. A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
+- The agent drafts the issues; the user approves each draft before it is created, except work found along the way (see Tasks). A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
+- Issues are linked by what ties them: a sub-issue is part of its parent; "blocked by" means it cannot start or finish before the other; a plain `#<n>` mention means related.
+- An issue that waits for the user's decision carries the `needs-decision` label and sits in Backlog, with a comment saying what is to be decided and the options.
 
 ### Tasks
 
@@ -50,7 +52,8 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 - A Task that changes code is one branch and one pull request, which closes it (`Closes #<n>`). A Task that would need several pull requests is too big: split it into sub-issues.
 - A design or research Task ends with its result in the issue: an approved mockup, or a decision with its reasons. It has no pull request.
 - A mockup is the result of a design Task in `mobile`, approved by the user in that issue. A Feature gets a design Task only when it changes what the user sees; the Tasks that build the screen follow the approved mockup.
-- Work found along the way (another problem, a bug) becomes a new Task or Bug under the same Feature, not extra scope in the current one.
+- Work found along the way (another problem, a bug, something worth improving) is never extra scope in the current Task: the agent creates a new Task or Bug for it on its own, describes the problem, and links it. It goes under the current Feature when it serves it, and stands alone when it does not. When it blocks the current Task, mark the current one "blocked by" it, then either work around it or move the current Task to Backlog with a comment.
+- Every pull request ends with a **Noticed** list: what the agent saw but left alone, each with a link to the Task or Bug created for it.
 
 ---
 
@@ -70,7 +73,7 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 | Splitting a Feature into Tasks | the agent proposes in a comment, the user approves | the agent creates them |
 | Mockup | the agent draws, the user approves the image | the user approves new screens only; the agent makes small changes within the visual language |
 | Task that changes code | the agent shows the plan, the user approves it; the agent merges once the pipeline is green | the agent works to its own plan |
-| Work found along the way | the agent proposes a Task or Bug | the agent creates it under the Feature |
+| Work found along the way | the agent creates the Task or Bug and links it | the agent also takes it on when nothing waits on the user |
 
 ### Solving Problems
 
@@ -79,7 +82,7 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 - Not sure which option is best: do not guess. Build the candidates side by side (see Branches and Worktrees), measure, pick one, and post the comparison as a comment on the Task.
 - An assumption nobody has written down yet (one instance or many, one city per instance or several) is settled the same way: choose what the platform's context supports, say why, and record it in `docs/decisions/` so later Tasks rely on it.
 - Every choice that could reasonably go differently is written down with its reason, where it will be read later: the plan as a comment on the Task before the work starts, what changed and why in the pull request, an assumption or a choice spanning repositories in `docs/decisions/`.
-- Some decisions stay the user's at every stage: what the user of the app sees, a contract between repositories, money, and options still tied after measuring. Post the options with their trade-offs as a comment on the Task, move it to Backlog and stop until the user decides there.
+- Some decisions stay the user's at every stage: what the user of the app sees, a contract between repositories, money, and options still tied after measuring. Post the options with their trade-offs as a comment on the Task, add the `needs-decision` label, move it to Backlog and stop until the user decides there.
 
 ---
 
