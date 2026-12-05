@@ -92,10 +92,14 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 - Read-only git commands (`status`, `diff`, `log`) are fine. Create branches, commit, push and open pull requests only when the user asks.
 - A pull request goes into `develop` where the repository has one, otherwise into `main` (`docs`, `.github` and `ai-workspace` have only `main`).
 - Merge your own pull request yourself once its pipeline is green; in a repository without a pipeline, once the change is verified locally (build, tests, or a read-through of what changed).
+- Pull requests are merged on GitHub with `gh pr merge`, never with a local `git merge` pushed to the target.
+- A task branch is squashed into the branch it goes into (`gh pr merge --squash`): one Task is one commit there, and undoing it is one revert. The commit's title is the pull request's title and its message is the pull request's description, so both are written to be read in the history.
+- A pull request between two long-lived branches (`develop` into `main`, and any long-lived branch added later) is merged with a merge commit and never squashed (`gh pr merge --merge`), so the history of both is kept.
+- The repository settings and rulesets allow only these methods. A merge GitHub refuses is not worked around. A squashed commit is created and signed by GitHub, not with the author's key; the author's signed commits stay in the pull request.
 - Never push to `develop` or `main` directly: they change only through merged pull requests.
 - History is rewritten only on your own task branch: rebasing it and pushing with `--force-with-lease` is fine.
 - Never skip git hooks or commit signing (`--no-verify`, `--no-gpg-sign`), and never add AI attribution to commits or pull requests.
-- Commit messages follow `<branch> | <scope>: <summary>` (`departures | app: add endpoint for departures per stop`); the scope names the part touched (`app`, `build`, `test`, `ci`, `docs`, `claude`).
+- Commit messages and pull request titles follow `<branch> | <scope>: <summary>` (`departures | app: add endpoint for departures per stop`); the scope names the part touched (`app`, `build`, `test`, `ci`, `docs`, `claude`), in a pull request title the part the Task is mostly about.
 
 ---
 
@@ -104,9 +108,9 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 - One task is one branch, named after the task in kebab-case (`real-time-parser`, `departures`) — never after a worktree, a session or a generated name.
 - The default is a single session in a repository's main checkout. Tasks worked on in parallel in the same repository each get their own git worktree under that repository's `.claude/worktrees/` (git-ignored), named after the task.
 - Create the worktree with git, so the branch carries the task name: `git worktree add .claude/worktrees/<task> -b <task> origin/develop` (the base is the branch pull requests go into: `origin/main` where there is no `develop`). A session started with `claude --worktree <name>` gets a branch called `worktree-<name>`: rename it to the task name before the first push.
-- When the task's pull request is merged, remove the worktree and the local branch (`git worktree remove`, `git branch -d`) and prune remote-tracking branches (`git fetch --prune`).
+- A squashed branch is not an ancestor of its target, so git alone cannot tell it is merged. A task branch is merged when its pull request is merged (`gh pr list --head <branch> --state merged --json headRefOid`) and the branch's local tip is that pull request's last commit (`headRefOid`). Then remove its worktree (`git worktree remove`) and the branch (`git branch -D`), and prune remote-tracking branches (`git fetch --prune`). A branch with commits its pull request doesn't have is never removed: report it to the user.
 - Candidate solutions compared side by side each get their own worktree and branch, `<task>-<variant>`. The winning variant moves to the task branch and goes into the pull request; the others are deleted once their results are in the comparison on the Task. Variants share nothing but commits, and run without colliding: how to run several copies of an application at once is in that repository's own `CLAUDE.md`.
-- Before starting a task, run `git worktree list` in the repository and remove the worktrees whose branch is already merged. A worktree with uncommitted or unpushed work is never removed: report it to the user.
+- Before starting a task, run `git worktree list` in the repository and remove the worktrees whose branch is merged (see above). A worktree with uncommitted or unpushed work is never removed: report it to the user.
 
 ---
 
