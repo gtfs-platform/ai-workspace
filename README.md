@@ -7,6 +7,7 @@ It holds:
 
 - `CLAUDE.md` — the platform-wide rules: the repository map, what belongs where, how work is tracked in issues, and what an agent may do on its own.
 - `.claude/` — Claude Code config shared by the whole platform: `skills/`, `agents/`, `commands/`, `hooks/` and `settings.json`.
+- `docs/decisions/` — decisions about how agents work, one file each, with what was rejected.
 
 Status: first draft of the rules. Skills, commands and hooks are added when the work calls for them.
 

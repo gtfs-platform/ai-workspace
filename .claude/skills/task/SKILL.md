@@ -43,14 +43,15 @@ From the workspace root (`gtfs-platform/`):
 ```bash
 python3 .claude/skills/task/create_task.py <repo> "<title>" \
     [--parent docs#6] [--blocked-by backend#3 ...] \
-    [--status Ready|Backlog] [--label needs-decision] [--type Bug] <<'EOF'
+    [--status Ready|Backlog] [--priority P0..P4] [--label needs-decision] [--type Bug] <<'EOF'
 <body>
 EOF
 ```
 
-The script creates the issue with its type, makes it a sub-issue of `--parent`, adds each "blocked by", puts it on the project with the status (Ready by default) and prints `<repo>#<n>`. `--dry-run` prints what it would do.
+The script creates the issue with its type, makes it a sub-issue of `--parent`, adds each "blocked by", puts it on the project with the status (Ready by default) and the priority (P2 by default), and prints `<repo>#<n>`. `--dry-run` prints what it would do.
 
 - Create the issues others depend on first; the script needs the blockers to exist.
 - Status: Ready when it can be worked on once its blockers are done; Backlog with `--label needs-decision` when it waits for the user's decision, plus a comment saying what is to be decided.
+- Priority: P2 unless something argues otherwise. Compare with the Tasks the new one relates to: work that blocks a P1 Task is at least P1; something worth doing some day is P3 or P4. The `next` skill takes Ready Tasks in this order.
 - A Task that only relates to another gets a `#<n>` mention in Context, not a link.
 - Report the created issues to the user with their links. When splitting a Feature, also answer the proposal comment on the Feature with the list of created Tasks.

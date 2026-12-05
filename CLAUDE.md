@@ -42,6 +42,7 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 - **Task** — an issue in a code repository: the problem to solve there and the "done when" criteria, not the solution. A sub-issue of the Feature it delivers, or standalone for work that belongs to no single Feature (choosing a tool, the visual language).
 - **Bug** — an issue in the repository where the bug is: what happens and what should happen instead.
 - Every issue is on the project, with one status: Backlog (needs a decision or a breakdown), Ready, In progress, In review, Done.
+- Tasks and Bugs also carry a priority, P0 to P4, P2 unless something argues otherwise. A session that takes a Task moves it to In progress; the next Task is chosen by the `next` skill.
 - The agent drafts the issues; the user approves each draft before it is created, except work found along the way (see Tasks). A Feature is split into Tasks by proposing them in a comment on the Feature and creating them as its sub-issues once the user approves.
 - Issues are linked by what ties them: a sub-issue is part of its parent; "blocked by" means it cannot start or finish before the other; a plain `#<n>` mention means related.
 - An issue that waits for the user's decision carries the `needs-decision` label and sits in Backlog, with a comment saying what is to be decided and the options.
