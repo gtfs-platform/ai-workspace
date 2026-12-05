@@ -32,6 +32,7 @@ The script takes a Task or Bug in status Ready, without `needs-decision`, withou
    - `worktree`: `git worktree add .claude/worktrees/<task> -b <task> origin/<base>`, and work in it.
    - A design or research Task gets no branch.
 4. Write the plan and post it as a comment on the Task (How the Agent Works in `CLAUDE.md`). Tell the user it is there and wait for approval.
+   - A research Task: the plan names the questions, the options known so far and what will be measured. Once it is approved, hand the Task, the plan and a scratch directory to the `researcher` agent, and post what it returns on the Task.
 
 ## Giving it back
 

@@ -51,7 +51,7 @@ Work is tracked in GitHub issues of the organization's three issue types, all on
 
 - Tasks are small: one problem each, so each is easy to do and to review.
 - A Task that changes code is one branch and one pull request, which closes it (`Closes #<n>`). A Task that would need several pull requests is too big: split it into sub-issues.
-- A design or research Task ends with its result in the issue: an approved mockup, or a decision with its reasons. It has no pull request.
+- A design or research Task ends with its result in the issue: an approved mockup, or a decision with its reasons. It has no pull request. A research Task is researched by the `researcher` agent once its plan is approved; the session that took it posts the result on the Task.
 - A mockup is the result of a design Task in `mobile`, approved by the user in that issue. A Feature gets a design Task only when it changes what the user sees; the Tasks that build the screen follow the approved mockup.
 - Work found along the way (another problem, a bug, something worth improving) is never extra scope in the current Task: the agent creates a new Task or Bug for it on its own, describes the problem, and links it. It goes under the current Feature when it serves it, and stands alone when it does not. When it blocks the current Task, mark the current one "blocked by" it, then either work around it or move the current Task to Backlog with a comment.
 - Every pull request ends with a **Noticed** list: what the agent saw but left alone, each with a link to the Task or Bug created for it.
