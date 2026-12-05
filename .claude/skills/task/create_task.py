@@ -3,9 +3,10 @@
 
 Usage:
   create_task.py <repo> "<title>" [--parent <repo>#<n>] [--blocked-by <repo>#<n>]...
-                 [--status Ready|Backlog] [--label <name>]... [--type Task|Bug] [--dry-run] < body.md
+                 [--status Ready|Backlog] [--priority P0..P4] [--label <name>]... [--type Task|Bug]
+                 [--dry-run] < body.md
 
-<repo> is backend, mobile, infra, docs or ai-workspace. Defaults: --type Task, --status Ready.
+<repo> is backend, mobile, infra, docs or ai-workspace. Defaults: --type Task, --status Ready, --priority P2.
 """
 import argparse
 import json
@@ -15,8 +16,8 @@ import sys
 ORG = "gtfs-platform"
 PROJECT_NUMBER = "1"
 PROJECT_ID = "PVT_kwDOFZskzc4BtvUE"
-STATUS_FIELD_ID = "PVTSSF_lADOFZskzc4BtvUEzhr3RqM"
-STATUS_OPTIONS = {"Backlog": "eec75525", "Ready": "d1801a94"}
+STATUSES = ["Backlog", "Ready"]
+PRIORITIES = ["P0", "P1", "P2", "P3", "P4"]
 
 
 def gh(*args, stdin=None):
@@ -26,6 +27,19 @@ def gh(*args, stdin=None):
                  "If a project id is stale, look it up with: "
                  f"gh project field-list {PROJECT_NUMBER} --owner {ORG} --format json")
     return result.stdout.strip()
+
+
+def set_field(item_id, field_name, option_name):
+    """Set a single-select field of a project item, looking up the field and the option by name."""
+    fields = json.loads(gh("project", "field-list", PROJECT_NUMBER, "--owner", ORG, "--format", "json"))
+    for field in fields["fields"]:
+        if field["name"] == field_name:
+            for option in field.get("options", []):
+                if option["name"] == option_name:
+                    gh("project", "item-edit", "--id", item_id, "--project-id", PROJECT_ID,
+                       "--field-id", field["id"], "--single-select-option-id", option["id"])
+                    return
+    sys.exit(f"the project has no {field_name} option {option_name!r}")
 
 
 def ref(value):
@@ -59,7 +73,8 @@ def main():
     parser.add_argument("title")
     parser.add_argument("--parent", type=ref)
     parser.add_argument("--blocked-by", type=ref, action="append", default=[])
-    parser.add_argument("--status", choices=STATUS_OPTIONS, default="Ready")
+    parser.add_argument("--status", choices=STATUSES, default="Ready")
+    parser.add_argument("--priority", choices=PRIORITIES, default="P2")
     parser.add_argument("--label", action="append", default=[])
     parser.add_argument("--type", choices=["Task", "Bug"], default="Task")
     parser.add_argument("--dry-run", action="store_true")
@@ -70,7 +85,8 @@ def main():
 
     if args.dry_run:
         print(json.dumps({"repo": args.repo, **payload, "parent": args.parent,
-                          "blocked_by": args.blocked_by, "status": args.status},
+                          "blocked_by": args.blocked_by, "status": args.status,
+                          "priority": args.priority},
                          indent=2, ensure_ascii=False))
         return
 
@@ -89,14 +105,14 @@ def main():
            "-F", f"issue_id={blocker['id']}")
 
     item_id = project_item(args.repo, number, created["html_url"])
-    gh("project", "item-edit", "--id", item_id, "--project-id", PROJECT_ID,
-       "--field-id", STATUS_FIELD_ID, "--single-select-option-id", STATUS_OPTIONS[args.status])
+    set_field(item_id, "Status", args.status)
+    set_field(item_id, "Priority", args.priority)
 
     links = []
     if args.parent:
         links.append("under {}#{}".format(*args.parent))
     links += ["blocked by {}#{}".format(*b) for b in args.blocked_by]
-    print(f"{args.repo}#{number} {created['html_url']} ({args.type}, {args.status}"
+    print(f"{args.repo}#{number} {created['html_url']} ({args.type}, {args.status}, {args.priority}"
           + (", " + ", ".join(links) if links else "") + ")")
 
 
