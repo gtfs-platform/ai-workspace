@@ -45,3 +45,7 @@ python3 .claude/skills/next/next_task.py --release <repo>#<n>
 ```
 
 It goes back to Ready. When something found along the way blocks it, create that issue and mark the Task blocked by it first (the `task` skill), then release it: the script will not pick it until the blocker is closed.
+
+## Finishing it
+
+A Task that changes code is finished by the `land` skill: it merges the pull request and moves the Task to Done (`next_task.py --done <repo>#<n>`). A Task that waits for the user's decision goes to Backlog with `next_task.py --backlog <repo>#<n>`, after the comment and the `needs-decision` label.

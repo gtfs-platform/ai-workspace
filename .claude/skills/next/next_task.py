@@ -3,13 +3,14 @@
 
 Usage:
   next_task.py [<repo> | <repo>#<n>] [--dry-run]
-  next_task.py --release <repo>#<n>
+  next_task.py --release | --done | --backlog <repo>#<n>
 
 No argument: the next Task on the whole platform. <repo>: the next one in that repository.
 <repo>#<n>: that Task, if it can be taken. --dry-run prints the queue and claims nothing.
---release moves a Task from In progress back to Ready.
+--release moves a Task from In progress back to Ready. --done moves a taken Task to Done once
+its pull request is merged; --backlog moves it to Backlog when it waits for the user's decision.
 
-Exit codes: 0 claimed, released or dry run; 3 nothing to take; 1 error.
+Exit codes: 0 claimed, moved or dry run; 3 nothing to take; 1 error.
 """
 import argparse
 import fcntl
@@ -267,31 +268,44 @@ def claim(repo, named):
     print(f"{issue.key} {issue.title}\n{issue.url}\npriority: {issue.priority or 'none'}\nplace: {place}")
 
 
-def release(named):
+TAKEN = ("In progress", "In review")
+MOVES = {
+    "release": (("In progress",), "Ready"),
+    "done": (TAKEN, "Done"),
+    "backlog": (TAKEN, "Backlog"),
+}
+
+
+def move(named, how):
+    """Move a taken Task to the status of `how`, only from the statuses that move allows."""
+    allowed, status = MOVES[how]
     with open(LOCK, "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         project = Project()
         project.check_target(None, named)
         issue = project.issues[named]
-        if issue.status != "In progress":
-            fail(f"{named} is {issue.status or 'without a status'}, not In progress: left as it is")
-        project.set_status(issue, "Ready")
-    print(f"{named} is Ready again")
+        if issue.status not in allowed:
+            fail(f"{named} is {issue.status or 'without a status'}, not {' or '.join(allowed)}: left as it is")
+        project.set_status(issue, status)
+    print(f"{named} is {status}")
 
 
 def main():
     parser = argparse.ArgumentParser(usage=__doc__)
     parser.add_argument("target", nargs="?", help="<repo> or <repo>#<n>")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--release", metavar="<repo>#<n>")
+    moves = parser.add_mutually_exclusive_group()
+    for how in MOVES:
+        moves.add_argument(f"--{how}", metavar="<repo>#<n>")
     args = parser.parse_args()
 
     LOCK.parent.mkdir(parents=True, exist_ok=True)
-    if args.release:
-        if args.target or args.dry_run:
-            fail("--release takes only the Task to release")
-        release(args.release)
-        return
+    for how in MOVES:
+        if named := getattr(args, how):
+            if args.target or args.dry_run:
+                fail(f"--{how} takes only the Task to move")
+            move(named, how)
+            return
 
     repo, named = None, None
     if args.target and "#" in args.target:
