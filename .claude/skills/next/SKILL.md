@@ -25,6 +25,8 @@ The script takes a Task or Bug in status Ready, without `needs-decision`, withou
 
 ## Start
 
+Right after the claim, name the session `<repo>#<n> <short title>` (`backend#20 domain-reviewer agent`), so the user finds it in the sidebar by the same number as on the project. In the Desktop app that is the `set_session_title` tool with the session `self`, loaded with ToolSearch when it is deferred. A session that has no such tool, such as one in a terminal, skips this.
+
 1. Read the Task with its comments, its parent Feature if it has one, and the issues it names. Read the repository's `CLAUDE.md` and `README.md`.
 2. Clean up the repository's worktrees first (Branches and Worktrees in `CLAUDE.md`).
 3. Prepare the place. The branch is named after the Task in kebab-case; the base is `origin/develop`, or `origin/main` where there is no `develop`; `git fetch` first.
