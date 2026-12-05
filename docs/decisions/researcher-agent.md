@@ -42,3 +42,7 @@ Rejected: **the agent posts the comment itself**. One step fewer, but the agent 
 ## When it runs
 
 A research Task's plan names the questions, the options known so far and what will be measured. Once the plan is approved, the session hands the Task to `researcher` and posts what it returns.
+
+## Trial
+
+Tried on gtfs-platform/backend#17 before it was merged; the result is on that issue. The trial added to the result a Findings section per "Done when" criterion and a Noticed section, and to the instructions: the plan may come with the input, a measurement on the same input may be cited instead of repeated, archived copies of pages may be read, and what counts as a contract with `infra`. Details in gtfs-platform/backend#21.
