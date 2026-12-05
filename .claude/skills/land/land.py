@@ -29,6 +29,7 @@ LONG_LIVED = {"main", "develop"}
 PASSED = {"success", "neutral", "skipped"}
 POLL_SECONDS = 20
 CHECKS_TIMEOUT_SECONDS = 45 * 60
+PUSH_SETTLE_SECONDS = 60
 HERE = Path(__file__).resolve()
 NEXT_TASK = HERE.parent.parent / "next" / "next_task.py"
 PR_FIELDS = ("number,url,title,state,isDraft,baseRefName,headRefName,headRefOid,"
@@ -69,15 +70,18 @@ class PullRequest:
             self.dir = workspace_root() / repo
             if not (self.dir / ".git").exists():
                 raise Stop(1, f"{self.dir} is not a clone of {repo}")
-            data = gh_json(["pr", "view", number, "--repo", f"{ORG}/{repo}", "--json", PR_FIELDS])
+            self.number = int(number)
         else:
             top = run(["git", "rev-parse", "--show-toplevel"]).stdout.strip()
             self.repo = gh_json(["repo", "view", "--json", "name"], cwd=top)["name"]
             self.dir = Path(run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                                 cwd=top).stdout.strip()).parent
-            data = gh_json(["pr", "view", "--json", PR_FIELDS], cwd=top)
+            self.number = gh_json(["pr", "view", "--json", "number"], cwd=top)["number"]
         self.full = f"{ORG}/{self.repo}"
-        self.number = data["number"]
+        self.load()
+
+    def load(self):
+        data = gh_json(["pr", "view", str(self.number), "--repo", self.full, "--json", PR_FIELDS])
         self.url = data["url"]
         self.title = data["title"]
         self.state = data["state"]
@@ -140,6 +144,15 @@ def check_local(pr):
     tip = local_tip(pr)
     if tip is None or tip == pr.sha:
         return
+    remote = run(["git", "ls-remote", "origin", f"refs/heads/{pr.head}"], cwd=pr.dir).stdout.split()
+    if remote and remote[0] == tip:
+        # Pushed already: GitHub updates the pull request's head a moment after the push.
+        deadline = time.monotonic() + PUSH_SETTLE_SECONDS
+        while pr.sha != tip and time.monotonic() < deadline:
+            time.sleep(5)
+            pr.load()
+        if pr.sha == tip:
+            return
     run(["git", "fetch", "--quiet", "origin", pr.head], cwd=pr.dir, check=False)
     if not is_ancestor(pr, tip, pr.sha):
         raise Stop(3, f"the local branch {pr.head} ({tip[:7]}) has commits the pull request "
