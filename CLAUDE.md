@@ -73,7 +73,7 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 | Feature | the user dictates, the agent writes it, the user approves | stays the user's: it is the product |
 | Splitting a Feature into Tasks | the agent proposes in a comment, the user approves | the agent creates them |
 | Mockup | the agent draws, the user approves the image | the user approves new screens only; the agent makes small changes within the visual language |
-| Task that changes code | the agent shows the plan, the user approves it; the agent merges once the pipeline is green | the agent works to its own plan |
+| Task that changes code | the agent shows the plan, the user approves it; the agent lands it: brings it up to date and merges once the pipeline is green | the agent works to its own plan |
 | Work found along the way | the agent creates the Task or Bug and links it | the agent also takes it on when nothing waits on the user |
 
 ### Solving Problems
@@ -92,7 +92,9 @@ As the agent's judgement proves itself, the user removes approval steps one by o
 - Read and search every repository freely; run builds, tests and other CLI commands to verify work.
 - Read-only git commands (`status`, `diff`, `log`) are fine. Create branches, commit, push and open pull requests only when the user asks.
 - A pull request goes into `develop` where the repository has one, otherwise into `main` (`docs`, `.github` and `ai-workspace` have only `main`).
-- Merge your own pull request yourself once its pipeline is green; in a repository without a pipeline, once the change is verified locally (build, tests, or a read-through of what changed).
+- Merge your own pull request yourself once its pipeline is green; in a repository without a pipeline, once the change is verified locally (build, tests, or a read-through of what changed). Land it with the `land` skill.
+- A pull request behind its base, or in conflict with it, is brought up to date by its author: rebased onto the base, pushed with `--force-with-lease`, and merged only once the pipeline is green again on the updated branch. Landing your own pull request this way, including a fix for checks that fail only after the rebase, needs no separate word from the user.
+- Every conflict resolved on the way goes into a **Conflicts** section of the pull request description, before Noticed: the files, the pull request or Task it clashed with, what was kept and why. Checks that fail only after the rebase count as a conflict too. A conflict where both sides change behaviour in contradicting ways, or that touches what the app's user sees or a contract between repositories, is not resolved: it goes to the user as Solving Problems says.
 - Pull requests are merged on GitHub with `gh pr merge`, never with a local `git merge` pushed to the target.
 - A task branch is squashed into the branch it goes into (`gh pr merge --squash`): one Task is one commit there, and undoing it is one revert. The commit's title is the pull request's title and its message is the pull request's description, so both are written to be read in the history.
 - A pull request between two long-lived branches (`develop` into `main`, and any long-lived branch added later) is merged with a merge commit and never squashed (`gh pr merge --merge`), so the history of both is kept.
