@@ -1,1 +1,10 @@
-{}
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew *)",
+      "Bash(android *)",
+      "Bash(adb *)",
+      "Bash(emulator *)"
+    ]
+  }
+}

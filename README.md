@@ -10,6 +10,15 @@ It holds:
 
 Status: first draft of the rules. Skills, commands and hooks are added when the work calls for them.
 
+## Permissions
+
+What the agent may run without asking is split by how long it holds:
+
+- `.claude/settings.json`, in git — what everyday work needs on any machine: the Gradle wrapper (`./gradlew`) and the Android tools (`android`, `adb`, `emulator`). Everything else still asks.
+- `.claude/settings.local.json`, not in git — what one machine or one piece of work needs for a while, such as pushing and merging without asking during a setup. Delete it when that work is done.
+
+These rules decide what runs without a question; they do not limit what an allowed command can reach.
+
 ## Local Layout
 
 The GitHub organization is not a repository, so locally it is a plain directory with every repository cloned side by side.
