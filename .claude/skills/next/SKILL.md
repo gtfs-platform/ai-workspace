@@ -35,6 +35,7 @@ Right after the claim, name the session `<repo>#<n> <short title>` (`backend#20 
    - A design or research Task gets no branch.
 4. Write the plan and post it as a comment on the Task (How the Agent Works in `CLAUDE.md`). Tell the user it is there and wait for approval.
    - A research Task: the plan names the questions, the options known so far and what will be measured. Once it is approved, hand the Task, the plan and a scratch directory to the `researcher` agent, and post what it returns on the Task.
+   - A Task in `backend` or `mobile`, unless it is about tooling only (build, CI, agent config): before telling the user, hand the Task and a scratch directory to the `domain-reviewer` agent, post its review word for word under the plan, and answer each finding there (the plan changed, or why not). Its pull request gets the same review before it is landed.
 
 ## Giving it back
 
